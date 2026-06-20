@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF4081;
+            --background-start: #1a1a1a;
+            --background-end: #2d2d2d;
+            --text-color: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background-start), var(--background-end));
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            padding: 2rem 0;
+            line-height: 1.6;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .btn-success {
+            background: var(--primary-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            background: darken(var(--primary-color), 10%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .symptom-badge {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            margin: 4px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .matching-symptom {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .suggested-symptom {
+            background: rgba(33, 150, 243, 0.2);
+            border: 1px solid rgba(33, 150, 243, 0.3);
+            cursor: pointer;
+        }
+
+        .suggested-symptom:hover {
+            background: rgba(33, 150, 243, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .severity-low {
+            color: #4CAF50;
+        }
+
+        .severity-medium {
+            color: #FFC107;
+        }
+
+        .severity-high {
+            color: #F44336;
+        }
+
+        .prediction-card {
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-card.primary {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .prediction-card.secondary {
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .prediction-card.tertiary {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--primary-color);
+        }
+
+        .select2-container--default .select2-selection--multiple {
+            background-color: white;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            min-height: 50px;
+            color: black;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            color: black;
+            border-radius: 15px;
+            padding: 5px 10px;
+        }
+
+        .select2-dropdown {
+            background-color: #2d2d2d;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .select2-container--default .select2-results__option {
+            color: #ffffff;
+            padding: 8px 12px;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: rgba(76, 175, 80, 0.2);
+        }
+
+        .select2-container--default .select2-search--inline .select2-search__field {
+            color: #ffffff !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #ffffff;
+            margin-right: 5px;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            background-color: #ba1313;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .progress {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+            transition: width 0.6s ease;
+        }
+
+        .select2-dropdown {
+            background-color: #2d2d2d !important;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white !important;
+            z-index: 9999;
+        }
+
+        .select2-container--default .select2-results__option {
+            color: white !important;
+            padding: 8px 12px;
+            background-color: #2d2d2d !important;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #4CAF50 !important;
+            color: white !important;
+        }
+
+        .select2-container--default .select2-results__option[aria-selected=true] {
+            background-color: rgba(76, 175, 80, 0.2) !important;
+            color: white !important;
+        }
+
+        .select2-container--default .select2-search--inline .select2-search__field {
+            color: black !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: black !important;
+            margin-right: 5px;
+        }
+
+        .select2-container--default .select2-search--dropdown .select2-search__field {
+            background-color: #1a1a1a !important;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white !important;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .select2-results {
+            background-color: #2d2d2d !important;
+            color: white !important;
+        }
+
+        .select2-results__options {
+            background-color: #2d2d2d !important;
+            color: white !important;
+            max-height: 300px !important;
+        }
+
+        .select2-container--default .select2-results > .select2-results__options {
+            max-height: 300px !important;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-select {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .form-select option {
+            background-color: var(--background-start);
+            color: var(--text-color);
+        }
+
+        .alert {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            color: var(--text-color);
+        }
+
+        #result-section {
+            display: none;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .precaution-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .precaution-item:hover {
+            transform: translateX(5px);
+        }
+
+        .select2-dropdown {
+            background-color: var(--background-start);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-color);
+        }
+
+        .select2-container--default .select2-results__option {
+            color: var(--text-color);
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: var(--primary-color);
+        }
+
+        .select2-container--default .select2-search--inline .select2-search__field {
+            color: var(--text-color);
+        }
+
+        .card-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .symptom-header h6 {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="header">
+                    <h1>AI Health Assistant</h1>
+                    <p class="mt-3 text-light">Advanced Disease Prediction System</p>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h2 class="card-title">Symptom Analysis</h2>
+                        <p class="card-text">Select the symptoms you're experiencing for an AI-powered analysis:</p>
+
+                        <form id="prediction-form">
+                            <div class="mb-4">
+                                <select id="symptoms-select" name="symptoms" multiple class="form-control"
+                                    style="width: 100%">
+                                    {% for symptom in symptoms %}
+                                    <option value="{{ symptom }}">{{ symptom.replace('_', ' ').title() }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label for="top-n" class="form-label">Number of potential diagnoses:</label>
+                                <select id="top-n" name="top_n" class="form-select">
+                                    <option value="1">Single most likely diagnosis</option>
+                                    <option value="3" selected>Top 3 possible conditions</option>
+                                    <option value="5">Top 5 possible conditions</option>
+                                </select>
+                                <small class="text-muted d-block mt-2">Multiple diagnoses help discuss possibilities with healthcare providers</small>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Analyze Symptoms</button>
+                        </form>
+
+                        <div class="loading">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-3">Analyzing symptoms using AI...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="result-section" class="card">
+                    <div class="card-body">
+                        <h2 class="card-title">Analysis Results</h2>
+
+                        <div id="selected-symptoms" class="mb-4">
+                            <h5 class="text-secondary">Symptoms Analyzed:</h5>
+                            <div id="symptom-badges"></div>
+                        </div>
+
+                        <div id="predictions-container">
+                            <!-- Prediction cards will be added here dynamically -->
+                        </div>
+
+                        <div class="alert alert-warning mt-4">
+                            <strong>Important Notice:</strong> This AI-powered analysis is for informational purposes only and should not replace professional medical advice. Always consult a qualified healthcare provider for proper diagnosis and treatment.
+                        </div>
+
+                        <button id="new-prediction-btn" class="btn btn-outline-light w-100 mt-3">Start New Analysis</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+                        // Initialize Select2 with custom styling
+            $('#symptoms-select').select2({
+                placeholder: 'Type or select symptoms',
+                width: '100%',
+                theme: 'classic',
+                templateResult: formatSymptom,
+                templateSelection: formatSymptomSelection,
+                dropdownParent: $('body')
+            });
+
+            // Custom formatting for dropdown options
+            function formatSymptom(symptom) {
+                if (!symptom.id) return symptom.text;
+                return $('<span class="select2-symptom" style="color: white;">' + symptom.text + '</span>');
+            }
+
+            // Custom formatting for selected options
+            function formatSymptomSelection(symptom) {
+                if (!symptom.id) return symptom.text;
+                return $('<span class="select2-symptom" style="color: black;">' + symptom.text + '</span>');
+            }
+
+            // Form submission with enhanced animation
+            $('#prediction-form').on('submit', function (e) {
+                e.preventDefault();
+
+                const selectedSymptoms = $('#symptoms-select').val();
+
+                if (!selectedSymptoms || selectedSymptoms.length === 0) {
+                    $('.card').addClass('shake');
+                    setTimeout(() => $('.card').removeClass('shake'), 500);
+                    alert('Please select at least one symptom');
+                    return;
+                }
+
+                // Show loading with fade
+                $('.loading').fadeIn(300);
+
+                // Make AJAX request to predict endpoint
+                $.ajax({
+                    url: '/predict',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        // Hide loading with fade
+                        $('.loading').fadeOut(300);
+
+                        if (response.error) {
+                            alert(response.error);
+                            return;
+                        }
+
+                        // Display selected symptoms with animation
+                        const symptomBadgesContainer = $('#symptom-badges');
+                        symptomBadgesContainer.empty();
+
+                        response.selected_symptoms.forEach(function (symptom, index) {
+                            const formattedSymptom = symptom.replace(/_/g, ' ');
+                            const badge = $(`<span class="badge rounded-pill symptom-badge">${formattedSymptom}</span>`)
+                                .hide()
+                                .appendTo(symptomBadgesContainer)
+                                .delay(index * 100)
+                                .fadeIn(300);
+                        });
+
+                        // Display predictions with animation
+                        const predictionsContainer = $('#predictions-container');
+                        predictionsContainer.empty();
+
+                        // Show each prediction with delay
+                        response.predictions.forEach(function (prediction, index) {
+                            let cardClass = 'primary';
+                            if (index === 1) cardClass = 'secondary';
+                            if (index >= 2) cardClass = 'tertiary';
+
+                            const confidence = prediction.confidence;
+
+                            let severityClass = 'severity-low';
+                            let severityText = 'Low';
+
+                            if (prediction.severity_score > 15) {
+                                severityClass = 'severity-high';
+                                severityText = 'High';
+                            } else if (prediction.severity_score > 8) {
+                                severityClass = 'severity-medium';
+                                severityText = 'Medium';
+                            }
+
+                            let otherSymptoms = [];
+                            if (prediction.all_symptoms) {
+                                const matchingSet = new Set(prediction.matching_symptoms || []);
+                                otherSymptoms = prediction.all_symptoms.filter(s => !matchingSet.has(s));
+                            }
+
+                            const card = $(`
+                                <div class="card prediction-card ${cardClass}">
+                                    <div class="card-body">
+                                        <div class="accuracy-info mb-3">
+                                            <h4 class="m-0">${prediction.disease.replace(/_/g, ' ')}</h4>
+                                            <div class="progress ms-3">
+                                                <div class="progress-bar" role="progressbar" style="width: 0%" 
+                                                     data-target="${confidence}" aria-valuenow="${confidence}" 
+                                                     aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <span class="badge bg-primary ms-2">${confidence}%</span>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <strong>Severity: </strong>
+                                            <span class="${severityClass}">${severityText} (${prediction.severity_score})</span>
+                                        </div>
+                                        
+                                        <div class="symptom-section">
+                                            <div class="symptom-header">
+                                                <h6 class="m-0">Matching Symptoms:</h6>
+                                                <span class="symptom-count">${prediction.matching_symptoms ? prediction.matching_symptoms.length : 0} of ${response.selected_symptoms.length} symptoms match</span>
+                                            </div>
+                                            <div class="matching-symptoms-container">
+                                                ${renderMatchingSymptoms(prediction.matching_symptoms, response.selected_symptoms)}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="symptom-section">
+                                            <div class="symptom-header">
+                                                <h6 class="m-0">Other Typical Symptoms:</h6>
+                                                <span class="symptom-toggle" data-action="show">Show all symptoms</span>
+                                            </div>
+                                            <div class="other-symptoms-container">
+                                                ${renderOtherSymptoms(otherSymptoms)}
+                                            </div>
+                                        </div>
+                                        
+                                        <h6 class="mt-4">Description:</h6>
+                                        <p class="mb-3">${prediction.description}</p>
+                                        
+                                        <h6>Recommended Precautions:</h6>
+                                        <div class="precautions-list">
+                                            ${renderPrecautions(prediction.precautions)}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).hide();
+
+                            predictionsContainer.append(card);
+                            card.delay(index * 200).fadeIn(500);
+
+                            // Animate progress bar
+                            setTimeout(() => {
+                                card.find('.progress-bar').css('width', confidence + '%');
+                            }, index * 200 + 300);
+                        });
+
+                        // Show result section with fade
+                        $('#result-section').fadeIn(500);
+
+                        // Smooth scroll to results
+                        $('html, body').animate({
+                            scrollTop: $('#result-section').offset().top - 20
+                        }, 800);
+                    },
+                    error: function () {
+                        $('.loading').fadeOut(300);
+                        alert('An error occurred during analysis. Please try again.');
+                    }
+                });
+            });
+
+            function renderMatchingSymptoms(matching, selected) {
+                if (!matching || matching.length === 0) {
+                    return '<p class="text-muted">No specifically matching symptoms found.</p>';
+                }
+
+                let html = '';
+                matching.forEach(function (symptom) {
+                    const formattedSymptom = symptom.replace(/_/g, ' ');
+                    html += `<span class="badge rounded-pill symptom-badge matching-symptom">${formattedSymptom}</span>`;
+                });
+
+                selected.forEach(function (symptom) {
+                    if (!matching.includes(symptom)) {
+                        const formattedSymptom = symptom.replace(/_/g, ' ');
+                        html += `<span class="badge rounded-pill symptom-badge">${formattedSymptom}</span>`;
+                    }
+                });
+
+                return html;
+            }
+
+            function renderOtherSymptoms(symptoms) {
+                if (!symptoms || symptoms.length === 0) {
+                    return '<p class="text-muted">No additional common symptoms found.</p>';
+                }
+
+                let html = '';
+                symptoms.forEach(function (symptom) {
+                    const formattedSymptom = symptom.replace(/_/g, ' ');
+                    html += `<span class="badge rounded-pill symptom-badge suggested-symptom" 
+                           data-symptom="${symptom}" title="Click to add this symptom">
+                           ${formattedSymptom}</span>`;
+                });
+
+                return html;
+            }
+
+            function renderPrecautions(precautions) {
+                if (!precautions || precautions.length === 0) {
+                    return '<p class="text-muted">No specific precautions available.</p>';
+                }
+
+                let html = '';
+                precautions.forEach(function (precaution) {
+                    if (precaution) {
+                        html += `<div class="precaution-item">• ${precaution}</div>`;
+                    }
+                });
+
+                return html;
+            }
+
+            // Toggle symptoms visibility with slide animation
+            $(document).on('click', '.symptom-toggle', function () {
+                const container = $(this).closest('.symptom-section').find('.other-symptoms-container');
+                const isShowing = $(this).data('action') === 'show';
+                
+                container.slideToggle(300);
+                $(this).text(isShowing ? 'Hide symptoms' : 'Show all symptoms')
+                       .data('action', isShowing ? 'hide' : 'show');
+            });
+
+            // Add suggested symptoms with animation
+            $(document).on('click', '.suggested-symptom', function () {
+                const symptomValue = $(this).data('symptom');
+                const select2Element = $('#symptoms-select');
+
+                const currentValues = select2Element.val() || [];
+                if (!currentValues.includes(symptomValue)) {
+                    if (select2Element.find(`option[value="${symptomValue}"]`).length === 0) {
+                        const newOption = new Option(symptomValue.replace(/_/g, ' ').title(), symptomValue, true, true);
+                        select2Element.append(newOption);
+                    }
+
+                    currentValues.push(symptomValue);
+                    select2Element.val(currentValues).trigger('change');
+
+                    // Highlight the newly added symptom
+                    $(this).addClass('pulse');
+                    setTimeout(() => $(this).removeClass('pulse'), 500);
+
+                    // Submit form for new prediction
+                    $('#prediction-form').submit();
+                }
+            });
+
+            // New prediction button with fade effects
+            $('#new-prediction-btn').on('click', function () {
+                $('#result-section').fadeOut(300);
+                $('#symptoms-select').val(null).trigger('change');
+                $('html, body').animate({
+                    scrollTop: $('.header').offset().top - 20
+                }, 800);
+            });
+
+            // Add some CSS animations
+            $('<style>')
+                .text(`
+                    @keyframes shake {
+                        0%, 100% { transform: translateX(0); }
+                        25% { transform: translateX(-10px); }
+                        75% { transform: translateX(10px); }
+                    }
+                    .shake {
+                        animation: shake 0.5s ease-in-out;
+                    }
+                    @keyframes pulse {
+                        0% { transform: scale(1); }
+                        50% { transform: scale(1.1); }
+                        100% { transform: scale(1); }
+                    }
+                    .pulse {
+                        animation: pulse 0.5s ease-in-out;
+                    }
+                `)
+                .appendTo('head');
+        });
+    </script>
+</body>
+
+</html>
